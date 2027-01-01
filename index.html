@@ -44,12 +44,24 @@
     .sub { font-size: 0.86rem; opacity: 0.92; margin-top: 3px; }
     .sync-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       background: rgba(255,255,255,0.18);
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
     }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #ef4444;
+    }
+    .dot.ok { background: #22c55e; }
+    .dot.warn { background: #f59e0b; }
     main { max-width: 1140px; margin: 20px auto; padding: 0 16px 44px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .tab-btn {
@@ -141,7 +153,10 @@
         <div class="sub">Kelas • Kelab &amp; Persatuan • Unit Beruniform (UBB) • Sukan &amp; Permainan</div>
       </div>
       <div class="sync-bar no-print">
-        <span class="pill" id="syncStatus">Mod Lokal (Belum sambung Sheet)</span>
+        <span class="pill" id="syncStatus">
+          <span class="dot" id="syncDot"></span>
+          <span id="syncText">Mod Lokal (Belum sambung Sheet)</span>
+        </span>
         <button class="btn btn-secondary btn-sm" type="button" id="btnSync">Muat Semula</button>
         <button class="btn btn-secondary btn-sm" type="button" id="btnSetup">Tetapan Online</button>
       </div>
@@ -284,7 +299,14 @@
   </div>
 
   <script>
-    const DEFAULT_CLASSES = {"3 TUNGSTEN": ["7118", "7102", "7103", "7104", "7105", "7106", "7107", "7108", "7109", "7149", "7111", "7150", "7114", "7318", "7319", "7680", "7116", "7155", "7117", "7120", "7121", "7122", "7123", "7124", "7125", "7671", "7126", "7127", "7129", "7130", "7679", "7132", "7133", "7134", "7676", "7136"], "3 TITANIUM": ["7101", "7139", "7205", "7140", "7141", "7646", "7178", "7147", "7148", "7113", "7152", "7189", "7115", "7154", "7218", "7159", "7160", "7362", "7164", "7265", "7165", "7230", "7267", "7305", "7167", "7314"], "3 OSMIUM": ["7168", "7171", "7172", "7173", "7142", "7175", "7143", "7176", "7177", "7179", "7180", "7181", "7146", "7182", "7183", "7184", "7185", "7187", "7188", "7190", "7153", "7191", "7192", "7193", "7194", "7195", "7196", "7197", "7199", "7332", "7200", "7201", "7202", "7204"], "3 RHODIUM": ["7206", "7207", "7208", "7209", "7210", "7211", "7212", "7213", "7214", "7216", "7217", "7219", "7220", "7221", "7222", "7223", "7156", "7157", "7322", "7161", "7224", "7225", "7226", "7227", "7228", "7229", "7231", "7232", "7234", "7235", "7236", "7237", "7238", "7320", "7198", "7240", "7241"], "3 NICKEL": ["7243", "7358", "7383", "7244", "7245", "7246", "7324", "7247", "7323", "7248", "7250", "7251", "7252", "7253", "7254", "7317", "7256", "7258", "7259", "7260", "7261", "7642", "7263", "7264", "7163", "7266", "7166", "7268", "7269", "7270", "7271", "7272", "7325", "7273", "7274", "7275", "7276", "7278"], "3 AURUM": ["7289", "7279", "7280", "7281", "7282", "7283", "7315", "7284", "7286", "7287", "7327", "7290", "7685", "7292", "7363", "7663", "7293", "7294", "7336", "7296", "7326", "7298", "7299", "7300", "7301", "7303", "7306", "7307", "7308", "7309", "7310", "7297", "7311", "7312", "7313", "7643"]};
+    const DEFAULT_CLASSES = {
+      "3 TUNGSTEN": ["7118", "7102", "7103", "7104", "7105", "7106", "7107", "7108", "7109", "7149", "7111", "7150", "7114", "7318", "7319", "7680", "7116", "7155", "7117", "7120", "7121", "7122", "7123", "7124", "7125", "7671", "7126", "7127", "7129", "7130", "7679", "7132", "7133", "7134", "7676", "7136"],
+      "3 TITANIUM": ["7101", "7139", "7205", "7140", "7141", "7646", "7178", "7147", "7148", "7113", "7152", "7189", "7115", "7154", "7218", "7159", "7160", "7362", "7164", "7265", "7165", "7230", "7267", "7305", "7167", "7314"],
+      "3 OSMIUM": ["7168", "7171", "7172", "7173", "7142", "7175", "7143", "7176", "7177", "7179", "7180", "7181", "7146", "7182", "7183", "7184", "7185", "7187", "7188", "7190", "7153", "7191", "7192", "7193", "7194", "7195", "7196", "7197", "7199", "7332", "7200", "7201", "7202", "7204"],
+      "3 RHODIUM": ["7206", "7207", "7208", "7209", "7210", "7211", "7212", "7213", "7214", "7216", "7217", "7219", "7220", "7221", "7222", "7223", "7156", "7157", "7322", "7161", "7224", "7225", "7226", "7227", "7228", "7229", "7231", "7232", "7234", "7235", "7236", "7237", "7238", "7320", "7198", "7240", "7241"],
+      "3 NICKEL": ["7243", "7358", "7383", "7244", "7245", "7246", "7324", "7247", "7323", "7248", "7250", "7251", "7252", "7253", "7254", "7317", "7256", "7258", "7259", "7260", "7261", "7642", "7263", "7264", "7163", "7266", "7166", "7268", "7269", "7270", "7271", "7272", "7325", "7273", "7274", "7275", "7276", "7278"],
+      "3 AURUM": ["7289", "7279", "7280", "7281", "7282", "7283", "7315", "7284", "7286", "7287", "7327", "7290", "7685", "7292", "7363", "7663", "7293", "7294", "7336", "7296", "7326", "7298", "7299", "7300", "7301", "7303", "7306", "7307", "7308", "7309", "7310", "7297", "7311", "7312", "7313", "7643"]
+    };
     const KELAB_LIST = ["Persatuan Bahasa Melayu", "Persatuan Bahasa Inggeris", "Kelab STEM", "Persatuan Agama Islam", "Kelab Rukun Negara", "Kelab Komputer", "Kelab Koperasi", "Kelab Alam Sekitar", "Kelab Pelabur Bijak", "Kelab Fotografi", "Kelab Pemimpin Muda Sukan (Quarter Master)", "Persatuan Seni Visual", "Kelab Skim Pinjaman Buku Teks", "Kelab Pencegahan Jenayah", "Kelab Kerjaya"];
     const UBB_LIST = ["Kadet Remaja Sekolah (KRS)", "Kadet Sekolah Pertahanan Awam (KASPA)", "Kor Kadet Polis", "Kadet Bomba dan Penyelamat Malaysia", "Pergerakan Puteri Islam Malaysia (PPIM)", "Bulan Sabit Merah Malaysia (BSMM)", "Persatuan Pandu Puteri Malaysia (PPPM)"];
     const SUKAN_LIST = ["Bola Jaring", "Bola Sepak", "Bola Tampar", "Hoki", "Sepak Takraw", "Badminton", "Bola Baling", "Olahraga"];
@@ -319,7 +341,11 @@
       el.className = "msg " + type;
       el.textContent = text;
     }
-    function updateSyncStatus(text) { document.getElementById("syncStatus").textContent = text; }
+    function updateSyncStatus(text, stateType = "err") {
+      document.getElementById("syncText").textContent = text;
+      const dot = document.getElementById("syncDot");
+      dot.className = "dot" + (stateType === "ok" ? " ok" : stateType === "warn" ? " warn" : "");
+    }
 
     function fillOptions(selectEl, items, placeholder) {
       selectEl.innerHTML = "";
@@ -423,16 +449,19 @@
     function renderAll() { renderProgress(); renderSummary(); renderAnalysis(); }
 
     async function syncFromCloud() {
-      if (!apiUrl) { updateSyncStatus("Mod Lokal (Belum sambung Sheet)"); return; }
+      if (!apiUrl) {
+        updateSyncStatus("Mod Lokal (Belum sambung Sheet)", "err");
+        return;
+      }
       try {
-        updateSyncStatus("Menyegerak...");
-        const res = await fetch(apiUrl, { cache: "no-store", credentials: "include" });
+        updateSyncStatus("Menyegerak...", "warn");
+        const res = await fetch(apiUrl, { cache: "no-store", redirect: "follow" });
         const text = await res.text();
         let data;
         try {
           data = JSON.parse(text);
         } catch (parseErr) {
-          updateSyncStatus("Semak Akses MOE-DL");
+          updateSyncStatus("Semak Akses MOE-DL", "warn");
           return;
         }
         if (data && data.ok) {
@@ -442,24 +471,26 @@
               state.customStudents[k] = Array.from(new Set([...(state.customStudents[k] || []), ...list]));
             });
           }
-          saveState(); populateStudents(); renderAll();
-          updateSyncStatus("Online: Tersambung");
+          saveState();
+          populateStudents();
+          renderAll();
+          updateSyncStatus("Online: Tersambung", "ok");
         } else {
-          updateSyncStatus("Ralat Sync (Guna Lokal)");
+          updateSyncStatus("Ralat Sync (Guna Lokal)", "err");
         }
       } catch (err) {
-        updateSyncStatus("Ralat Sync (Guna Lokal)");
+        updateSyncStatus("Ralat Sync (Guna Lokal)", "err");
       }
     }
 
     async function postToCloud(payload) {
       if (!apiUrl) return false;
       try {
-        updateSyncStatus("Menyimpan...");
+        updateSyncStatus("Menyimpan...", "warn");
         const res = await fetch(apiUrl, {
           method: "POST",
           mode: "cors",
-          credentials: "include",
+          redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
@@ -467,15 +498,23 @@
         let data = null;
         try { data = JSON.parse(text); } catch (e) {}
         if (res.ok && (!data || data.ok !== false)) {
-          updateSyncStatus("Online: Tersimpan");
+          updateSyncStatus("Online: Tersimpan", "ok");
           return true;
         }
-        updateSyncStatus("Pending Sync (Semak Sheet)");
-        return false;
       } catch (e) {
-        updateSyncStatus("Pending Sync (Lokal)");
-        return false;
+        try {
+          await fetch(apiUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          updateSyncStatus("Terkirim (Semak Sheet)", "warn");
+          return true;
+        } catch (e2) {}
       }
+      updateSyncStatus("Pending Sync (Lokal)", "err");
+      return false;
     }
 
     window.editRecord = function(kelasEnc, namaEnc) {
@@ -508,7 +547,8 @@
       const kelas = decodeURIComponent(kelasEnc);
       const nama = decodeURIComponent(namaEnc);
       state.records = state.records.filter(r => !(r.kelas === kelas && r.nama === nama));
-      saveState(); renderAll();
+      saveState();
+      renderAll();
       await postToCloud({ action: "delete", kelas, nama });
     };
 
@@ -550,10 +590,11 @@
         populateStudents();
       }
 
-      saveState(); renderAll();
+      saveState();
+      renderAll();
       const synced = await postToCloud({ action: "upsert", record, saveToClassList });
       if (synced) {
-        setMsg("ok", "Berjaya disimpan & disegerak ke Google Sheet: " + nama + " (" + kelas + ").");
+        setMsg("ok", "Berjaya disimpan & dihantar ke Google Sheet: " + nama + " (" + kelas + ").");
       } else {
         setMsg("warn", "Disimpan secara lokal dahulu (belum pasti masuk Sheet): " + nama + " (" + kelas + ").");
       }
@@ -600,11 +641,14 @@
     document.getElementById("btnClearAll").addEventListener("click", async () => {
       if (!confirm("Padam semua rekod pendaftaran?")) return;
       state.records = [];
-      saveState(); renderAll();
+      saveState();
+      renderAll();
       await postToCloud({ action: "clearAll" });
     });
 
-    initSelects(); renderAll(); syncFromCloud();
+    initSelects();
+    renderAll();
+    syncFromCloud();
   </script>
 </body>
 </html>
