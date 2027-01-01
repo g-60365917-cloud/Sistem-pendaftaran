@@ -18,7 +18,7 @@
       --danger: #b91c1c;
       --warn: #b45309;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -291,10 +291,13 @@
 
     const STORAGE_KEY = "koko_t3_2027_state_v1";
     const API_KEY = "koko_t3_2027_api_url";
+    const DEFAULT_API_URL = "https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbw0c455FrH_H-crL7HyW54m5cmD06qSptvG84TrbzGZtxLtoAt5Vn8opAUZOEX7O_v26g/exec";
 
     let state = loadState();
-    const DEFAULT_API_URL = "https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbw0c455FrH_H-crL7HyW54m5cmD06qSptvG84TrbzGZtxLtoAt5Vn8opAUZOEX7O_v26g/exec";
-    let apiUrl = localStorage.getItem(API_KEY) || DEFAULT_API_URL;
+    let apiUrl = (localStorage.getItem(API_KEY) || "").trim() || DEFAULT_API_URL;
+    if (!localStorage.getItem(API_KEY)) {
+      localStorage.setItem(API_KEY, DEFAULT_API_URL);
+    }
 
     function loadState() {
       try {
@@ -423,8 +426,15 @@
       if (!apiUrl) { updateSyncStatus("Mod Lokal (Belum sambung Sheet)"); return; }
       try {
         updateSyncStatus("Menyegerak...");
-        const res = await fetch(apiUrl, { cache: "no-store" });
-        const data = await res.json();
+        const res = await fetch(apiUrl, { cache: "no-store", credentials: "include" });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          updateSyncStatus("Semak Akses MOE-DL");
+          return;
+        }
         if (data && data.ok) {
           state.records = data.records || [];
           if (data.customStudents) {
@@ -434,20 +444,38 @@
           }
           saveState(); populateStudents(); renderAll();
           updateSyncStatus("Online: Tersambung");
+        } else {
+          updateSyncStatus("Ralat Sync (Guna Lokal)");
         }
-      } catch (err) { updateSyncStatus("Ralat Sync (Guna Lokal)"); }
+      } catch (err) {
+        updateSyncStatus("Ralat Sync (Guna Lokal)");
+      }
     }
 
     async function postToCloud(payload) {
-      if (!apiUrl) return;
+      if (!apiUrl) return false;
       try {
-        await fetch(apiUrl, {
+        updateSyncStatus("Menyimpan...");
+        const res = await fetch(apiUrl, {
           method: "POST",
+          mode: "cors",
+          credentials: "include",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        updateSyncStatus("Online: Tersimpan");
-      } catch (e) { updateSyncStatus("Pending Sync (Lokal)"); }
+        const text = await res.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch (e) {}
+        if (res.ok && (!data || data.ok !== false)) {
+          updateSyncStatus("Online: Tersimpan");
+          return true;
+        }
+        updateSyncStatus("Pending Sync (Semak Sheet)");
+        return false;
+      } catch (e) {
+        updateSyncStatus("Pending Sync (Lokal)");
+        return false;
+      }
     }
 
     window.editRecord = function(kelasEnc, namaEnc) {
@@ -523,8 +551,12 @@
       }
 
       saveState(); renderAll();
-      await postToCloud({ action: "upsert", record, saveToClassList });
-      setMsg("ok", "Berjaya disimpan: " + nama + " (" + kelas + ").");
+      const synced = await postToCloud({ action: "upsert", record, saveToClassList });
+      if (synced) {
+        setMsg("ok", "Berjaya disimpan & disegerak ke Google Sheet: " + nama + " (" + kelas + ").");
+      } else {
+        setMsg("warn", "Disimpan secara lokal dahulu (belum pasti masuk Sheet): " + nama + " (" + kelas + ").");
+      }
     });
 
     document.getElementById("btnClear").addEventListener("click", () => {
@@ -547,7 +579,7 @@
     });
     document.getElementById("closeApiBtn").addEventListener("click", () => setupModal.classList.remove("open"));
     document.getElementById("saveApiBtn").addEventListener("click", () => {
-      apiUrl = document.getElementById("apiInput").value.trim();
+      apiUrl = document.getElementById("apiInput").value.trim() || DEFAULT_API_URL;
       localStorage.setItem(API_KEY, apiUrl);
       setupModal.classList.remove("open");
       syncFromCloud();
