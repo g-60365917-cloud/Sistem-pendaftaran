@@ -313,7 +313,7 @@
 
     const STORAGE_KEY = "koko_t3_2027_state_v1";
     const API_KEY = "koko_t3_2027_api_url";
-    const DEFAULT_API_URL = "https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbztEKIG91cDNIgKQ7Kpl9CWbn3UTGgnJzCRSUXAa094ww2kXA3-29COUNOaQRzOCPZPJA/exec";
+    const DEFAULT_API_URL = "https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbxFiNXplNVd8E-q0m9C9kdp7U_La1LQJvYqITLE_t7fN2rLeNTEk_LvONBV6yD8bOh43w/exec";
 
     let state = loadState();
     let apiUrl = DEFAULT_API_URL;
@@ -495,7 +495,7 @@
         const text = await res.text();
         let data = null;
         try { data = JSON.parse(text); } catch (e) {}
-        if (res.ok && (!data || data.ok !== false)) {
+        if (res.ok && data && data.ok === true) {
           updateSyncStatus("Online: Tersimpan", "ok");
           return true;
         }
