@@ -524,4 +524,129 @@
       document.getElementById("kelasSelect").value = rec.kelas;
       populateStudents();
       const muridSelect = document.getElementById("muridSelect");
-      const exists = Array.from(muridSelect
+      const exists = Array.from(muridSelect.options).some(o => o.value === rec.nama);
+      if (exists) {
+        document.getElementById("toggleNewStudent").checked = false;
+        document.getElementById("newStudentBox").classList.add("hidden");
+        muridSelect.value = rec.nama;
+      } else {
+        document.getElementById("toggleNewStudent").checked = true;
+        document.getElementById("newStudentBox").classList.remove("hidden");
+        document.getElementById("muridManual").value = rec.nama;
+      }
+      document.getElementById("kelabSelect").value = rec.kelab || "";
+      document.getElementById("ubbSelect").value = rec.ubb || "";
+      document.getElementById("sukanSelect").value = rec.sukan || "";
+      document.getElementById("guruInput").value = rec.guru || "";
+      setMsg("warn", "Mod edit aktif untuk " + rec.nama + " (" + rec.kelas + ").");
+    };
+
+    window.deleteRecord = async function(kelasEnc, namaEnc) {
+      const kelas = decodeURIComponent(kelasEnc);
+      const nama = decodeURIComponent(namaEnc);
+      state.records = state.records.filter(r => !(r.kelas === kelas && r.nama === nama));
+      saveState();
+      renderAll();
+      await postToCloud({ action: "delete", kelas, nama });
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    document.getElementById("kelasSelect").addEventListener("change", populateStudents);
+    document.getElementById("toggleNewStudent").addEventListener("change", e => {
+      document.getElementById("newStudentBox").classList.toggle("hidden", !e.target.checked);
+    });
+
+    document.getElementById("regForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const kelas = document.getElementById("kelasSelect").value.trim();
+      const isNew = document.getElementById("toggleNewStudent").checked;
+      const saveToClassList = document.getElementById("saveToClassList").checked;
+      const nama = (isNew ? document.getElementById("muridManual").value : document.getElementById("muridSelect").value).trim().toUpperCase();
+      const kelab = document.getElementById("kelabSelect").value;
+      const ubb = document.getElementById("ubbSelect").value;
+      const sukan = document.getElementById("sukanSelect").value;
+      const guru = document.getElementById("guruInput").value.trim();
+
+      if (!kelas || !nama) { setMsg("err", "Sila pilih atau taip nama murid."); return; }
+      if (!kelab && !ubb && !sukan) { setMsg("err", "Sila pilih sekurang-kurangnya 1 unit (Kelab, UBB, atau Sukan)."); return; }
+
+      const record = { kelas, nama, kelab, ubb, sukan, isNew, guru };
+      const idx = state.records.findIndex(r => r.kelas === kelas && r.nama === nama);
+      if (idx >= 0) state.records[idx] = record;
+      else state.records.push(record);
+
+      if (isNew && saveToClassList) {
+        state.customStudents[kelas] = Array.from(new Set([...(state.customStudents[kelas] || []), nama]));
+        populateStudents();
+      }
+
+      saveState();
+      renderAll();
+      const synced = await postToCloud({ action: "upsert", record, saveToClassList });
+      if (synced) {
+        setMsg("ok", "Berjaya disimpan & dihantar ke Google Sheet: " + nama + " (" + kelas + ").");
+      } else {
+        setMsg("warn", "Disimpan secara lokal dahulu (belum pasti masuk Sheet): " + nama + " (" + kelas + ").");
+      }
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      document.getElementById("muridSelect").value = "";
+      document.getElementById("muridManual").value = "";
+      document.getElementById("kelabSelect").value = "";
+      document.getElementById("ubbSelect").value = "";
+      document.getElementById("sukanSelect").value = "";
+      document.getElementById("formMsg").className = "msg";
+    });
+
+    document.getElementById("filterKelas").addEventListener("change", renderSummary);
+    document.getElementById("searchInput").addEventListener("input", renderSummary);
+    document.getElementById("btnSync").addEventListener("click", syncFromCloud);
+
+    const setupModal = document.getElementById("setupModal");
+    document.getElementById("btnSetup").addEventListener("click", () => {
+      document.getElementById("apiInput").value = apiUrl;
+      setupModal.classList.add("open");
+    });
+    document.getElementById("closeApiBtn").addEventListener("click", () => setupModal.classList.remove("open"));
+    document.getElementById("saveApiBtn").addEventListener("click", () => {
+      apiUrl = document.getElementById("apiInput").value.trim() || DEFAULT_API_URL;
+      localStorage.setItem(API_KEY, apiUrl);
+      setupModal.classList.remove("open");
+      syncFromCloud();
+    });
+
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      const headers = ["Kelas", "Nama Murid", "Kelab & Persatuan", "UBB", "Sukan & Permainan", "Guru"];
+      const rows = state.records.map(r => [r.kelas, r.nama, r.kelab, r.ubb, r.sukan, r.guru]);
+      const csv = [headers, ...rows].map(row => row.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pendaftaran_koko_t3_2027.csv";
+      a.click();
+    });
+
+    document.getElementById("btnClearAll").addEventListener("click", async () => {
+      if (!confirm("Padam semua rekod pendaftaran?")) return;
+      state.records = [];
+      saveState();
+      renderAll();
+      await postToCloud({ action: "clearAll" });
+    });
+
+    initSelects();
+    renderAll();
+    syncFromCloud();
+  </script>
+</body>
+</html>
