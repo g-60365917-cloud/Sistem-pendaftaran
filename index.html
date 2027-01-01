@@ -293,7 +293,8 @@
     const API_KEY = "koko_t3_2027_api_url";
 
     let state = loadState();
-    let apiUrl = localStorage.getItem(API_KEY) || "";
+    const DEFAULT_API_URL = "https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbw0c455FrH_H-crL7HyW54m5cmD06qSptvG84TrbzGZtxLtoAt5Vn8opAUZOEX7O_v26g/exec";
+    let apiUrl = localStorage.getItem(API_KEY) || DEFAULT_API_URL;
 
     function loadState() {
       try {
