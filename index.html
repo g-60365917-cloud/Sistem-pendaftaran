@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Pendaftaran Kokurikulum Tingkatan 3 (2027)</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --border: #cbd5e1;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    }
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 1.28rem; }
+    .sub { font-size: 0.86rem; opacity: 0.92; margin-top: 3px; }
+    .sync-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      background: rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    main { max-width: 1140px; margin: 20px auto; padding: 0 16px 44px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      background: #fff;
+    }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.88rem; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .msg { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; display: none; }
+    .msg.ok { display: block; background: #dcfce7; color: var(--success); }
+    .msg.err { display: block; background: #fee2e2; color: var(--danger); }
+    .msg.warn { display: block; background: #fef3c7; color: var(--warn); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--primary-soft); color: var(--primary-dark); font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: var(--primary-dark);
+      margin-left: 6px;
+    }
+    .progress-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+    .prog-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #fff; }
+    .bar-bg { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    .hidden { display: none; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; max-width: 480px; width: 100%;
+      padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    @media print {
+      header, .tabs, .no-print { display: none !important; }
+      .card { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Sistem Pendaftaran Kokurikulum Tingkatan 3 (2027)</h1>
+        <div class="sub">Kelas • Kelab &amp; Persatuan • Unit Beruniform (UBB) • Sukan &amp; Permainan</div>
+      </div>
+      <div class="sync-bar no-print">
+        <span class="pill" id="syncStatus">Mod Lokal (Belum sambung Sheet)</span>
+        <button class="btn btn-secondary btn-sm" type="button" id="btnSync">Muat Semula</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="btnSetup">Tetapan Online</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs no-print">
+      <button class="tab-btn active" data-tab="tab-reg">Pendaftaran Murid</button>
+      <button class="tab-btn" data-tab="tab-list">Senarai &amp; Ringkasan</button>
+      <button class="tab-btn" data-tab="tab-analysis">Analisis Unit</button>
+    </div>
+
+    <section id="tab-reg" class="tab-panel">
+      <div class="card">
+        <h2 style="margin-top:0;font-size:1.08rem;">Borang Pendaftaran Murid</h2>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:0.9rem;">Pilih kelas, nama murid (atau Murid Baharu), dan sekurang-kurangnya satu unit pilihan.</p>
+        <form id="regForm">
+          <div class="grid-2">
+            <div>
+              <label for="kelasSelect">Nama Kelas *</label>
+              <select id="kelasSelect" required></select>
+            </div>
+            <div>
+              <label for="guruInput">Nama Guru Pendaftar (Pilihan)</label>
+              <input type="text" id="guruInput" placeholder="Contoh: Cikgu Aminah" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:14px;">
+            <div>
+              <label for="muridSelect">Nama Murid *</label>
+              <select id="muridSelect"></select>
+              <div class="checkbox-row">
+                <input type="checkbox" id="toggleNewStudent" />
+                <label for="toggleNewStudent" style="margin:0;font-weight:500;">Murid Baharu (Taip Manual)</label>
+              </div>
+            </div>
+            <div id="newStudentBox" class="hidden">
+              <label for="muridManual">Nama Murid Baharu *</label>
+              <input type="text" id="muridManual" placeholder="Taip nama penuh murid baharu" />
+              <div class="checkbox-row">
+                <input type="checkbox" id="saveToClassList" checked />
+                <label for="saveToClassList" style="margin:0;font-weight:500;">Simpan ke senarai kelas untuk kegunaan seterusnya</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:16px;">
+            <div>
+              <label for="kelabSelect">Kelab &amp; Persatuan (Pilihan)</label>
+              <select id="kelabSelect"></select>
+            </div>
+            <div>
+              <label for="ubbSelect">Unit Beruniform (UBB) (Pilihan)</label>
+              <select id="ubbSelect"></select>
+            </div>
+            <div>
+              <label for="sukanSelect">Sukan &amp; Permainan (Pilihan)</label>
+              <select id="sukanSelect"></select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" id="btnSave">Simpan Pendaftaran</button>
+            <button class="btn btn-secondary" type="button" id="btnClear">Kosongkan</button>
+          </div>
+          <div id="formMsg" class="msg"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;font-size:1rem;">Kemajuan Pendaftaran Ikut Kelas (2027)</h3>
+        <div class="progress-grid" id="progressGrid"></div>
+      </div>
+    </section>
+
+    <section id="tab-list" class="tab-panel hidden">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <select id="filterKelas" style="width:auto;min-width:160px;"></select>
+            <input type="text" id="searchInput" placeholder="Cari nama murid / unit..." style="width:240px;" />
+          </div>
+          <div class="actions no-print" style="margin:0;">
+            <button class="btn btn-secondary btn-sm" type="button" id="btnExportCsv">Eksport CSV</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="btnPrint">Cetak / PDF</button>
+            <button class="btn btn-danger btn-sm" type="button" id="btnClearAll">Padam Semua</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bil</th>
+                <th>Kelas</th>
+                <th>Nama Murid</th>
+                <th>Kelab &amp; Persatuan</th>
+                <th>UBB</th>
+                <th>Sukan &amp; Permainan</th>
+                <th>Guru</th>
+                <th class="no-print">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-analysis" class="tab-panel hidden">
+      <div class="grid-3">
+        <div class="card">
+          <h3 style="margin-top:0;">Kelab &amp; Persatuan</h3>
+          <div id="statKelab"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Unit Beruniform (UBB)</h3>
+          <div id="statUbb"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Sukan &amp; Permainan</h3>
+          <div id="statSukan"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="setupModal">
+    <div class="modal">
+      <h3 style="margin-top:0;">Tetapan Sambungan Google Sheet</h3>
+      <p style="font-size:0.88rem;color:var(--muted);">Tampal Web App URL daripada Google Apps Script supaya semua guru berkongsi data secara langsung.</p>
+      <label for="apiInput">Web App URL</label>
+      <input type="text" id="apiInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div class="actions">
+        <button class="btn btn-primary btn-sm" type="button" id="saveApiBtn">Simpan &amp; Segerak</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="closeApiBtn">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CLASSES = {"3 TUNGSTEN": ["7118", "7102", "7103", "7104", "7105", "7106", "7107", "7108", "7109", "7149", "7111", "7150", "7114", "7318", "7319", "7680", "7116", "7155", "7117", "7120", "7121", "7122", "7123", "7124", "7125", "7671", "7126", "7127", "7129", "7130", "7679", "7132", "7133", "7134", "7676", "7136"], "3 TITANIUM": ["7101", "7139", "7205", "7140", "7141", "7646", "7178", "7147", "7148", "7113", "7152", "7189", "7115", "7154", "7218", "7159", "7160", "7362", "7164", "7265", "7165", "7230", "7267", "7305", "7167", "7314"], "3 OSMIUM": ["7168", "7171", "7172", "7173", "7142", "7175", "7143", "7176", "7177", "7179", "7180", "7181", "7146", "7182", "7183", "7184", "7185", "7187", "7188", "7190", "7153", "7191", "7192", "7193", "7194", "7195", "7196", "7197", "7199", "7332", "7200", "7201", "7202", "7204"], "3 RHODIUM": ["7206", "7207", "7208", "7209", "7210", "7211", "7212", "7213", "7214", "7216", "7217", "7219", "7220", "7221", "7222", "7223", "7156", "7157", "7322", "7161", "7224", "7225", "7226", "7227", "7228", "7229", "7231", "7232", "7234", "7235", "7236", "7237", "7238", "7320", "7198", "7240", "7241"], "3 NICKEL": ["7243", "7358", "7383", "7244", "7245", "7246", "7324", "7247", "7323", "7248", "7250", "7251", "7252", "7253", "7254", "7317", "7256", "7258", "7259", "7260", "7261", "7642", "7263", "7264", "7163", "7266", "7166", "7268", "7269", "7270", "7271", "7272", "7325", "7273", "7274", "7275", "7276", "7278"], "3 AURUM": ["7289", "7279", "7280", "7281", "7282", "7283", "7315", "7284", "7286", "7287", "7327", "7290", "7685", "7292", "7363", "7663", "7293", "7294", "7336", "7296", "7326", "7298", "7299", "7300", "7301", "7303", "7306", "7307", "7308", "7309", "7310", "7297", "7311", "7312", "7313", "7643"]};
+    const KELAB_LIST = ["Persatuan Bahasa Melayu", "Persatuan Bahasa Inggeris", "Kelab STEM", "Persatuan Agama Islam", "Kelab Rukun Negara", "Kelab Komputer", "Kelab Koperasi", "Kelab Alam Sekitar", "Kelab Pelabur Bijak", "Kelab Fotografi", "Kelab Pemimpin Muda Sukan (Quarter Master)", "Persatuan Seni Visual", "Kelab Skim Pinjaman Buku Teks", "Kelab Pencegahan Jenayah", "Kelab Kerjaya"];
+    const UBB_LIST = ["Kadet Remaja Sekolah (KRS)", "Kadet Sekolah Pertahanan Awam (KASPA)", "Kor Kadet Polis", "Kadet Bomba dan Penyelamat Malaysia", "Pergerakan Puteri Islam Malaysia (PPIM)", "Bulan Sabit Merah Malaysia (BSMM)", "Persatuan Pandu Puteri Malaysia (PPPM)"];
+    const SUKAN_LIST = ["Bola Jaring", "Bola Sepak", "Bola Tampar", "Hoki", "Sepak Takraw", "Badminton", "Bola Baling", "Olahraga"];
+
+    const STORAGE_KEY = "koko_t3_2027_state_v1";
+    const API_KEY = "koko_t3_2027_api_url";
+
+    let state = loadState();
+    let apiUrl = localStorage.getItem(API_KEY) || "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            records: Array.isArray(parsed.records) ? parsed.records : [],
+            customStudents: parsed.customStudents || {}
+          };
+        }
+      } catch (e) {}
+      return { records: [], customStudents: {} };
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function setMsg(type, text) {
+      const el = document.getElementById("formMsg");
+      el.className = "msg " + type;
+      el.textContent = text;
+    }
+    function updateSyncStatus(text) { document.getElementById("syncStatus").textContent = text; }
+
+    function fillOptions(selectEl, items, placeholder) {
+      selectEl.innerHTML = "";
+      const opt0 = document.createElement("option");
+      opt0.value = "";
+      opt0.textContent = placeholder;
+      selectEl.appendChild(opt0);
+      items.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function initSelects() {
+      const classNames = Object.keys(DEFAULT_CLASSES);
+      document.getElementById("kelasSelect").innerHTML = classNames.map(c => `<option value="${c}">${c}</option>`).join("");
+      document.getElementById("filterKelas").innerHTML = `<option value="">Semua Kelas</option>` + classNames.map(c => `<option value="${c}">${c}</option>`).join("");
+      fillOptions(document.getElementById("kelabSelect"), KELAB_LIST, "-- Pilih Kelab & Persatuan --");
+      fillOptions(document.getElementById("ubbSelect"), UBB_LIST, "-- Pilih UBB --");
+      fillOptions(document.getElementById("sukanSelect"), SUKAN_LIST, "-- Pilih Sukan & Permainan --");
+      populateStudents();
+    }
+
+    function populateStudents() {
+      const kelas = document.getElementById("kelasSelect").value;
+      const base = DEFAULT_CLASSES[kelas] || [];
+      const custom = state.customStudents[kelas] || [];
+      const merged = Array.from(new Set([...base, ...custom]));
+      document.getElementById("muridSelect").innerHTML =
+        `<option value="">-- Pilih Nama Murid --</option>` +
+        merged.map(n => `<option value="${n}">${n}</option>`).join("");
+    }
+
+    function renderProgress() {
+      const grid = document.getElementById("progressGrid");
+      grid.innerHTML = Object.keys(DEFAULT_CLASSES).map(kelas => {
+        const baseCount = (DEFAULT_CLASSES[kelas] || []).length;
+        const regCount = state.records.filter(r => r.kelas === kelas).length;
+        const pct = baseCount ? Math.min(100, Math.round((regCount / baseCount) * 100)) : 0;
+        return `<div class="prog-card">
+          <div style="font-weight:700;color:var(--primary-dark);">${kelas}</div>
+          <div style="font-size:1.12rem;font-weight:700;margin-top:4px;">${regCount} / ${baseCount}</div>
+          <div style="font-size:0.78rem;color:var(--muted);">murid berdaftar (${pct}%)</div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderSummary() {
+      const filterKelas = document.getElementById("filterKelas").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const tbody = document.getElementById("summaryBody");
+      const filtered = state.records.filter(r => {
+        if (filterKelas && r.kelas !== filterKelas) return false;
+        if (!q) return true;
+        return [r.kelas, r.nama, r.kelab, r.ubb, r.sukan, r.guru].some(v => (v || "").toLowerCase().includes(q));
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">Tiada rekod ditemui.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.kelas}</td>
+          <td>${r.nama}${r.isNew ? '<span class="badge">Baharu</span>' : ''}</td>
+          <td>${r.kelab || '-'}</td>
+          <td>${r.ubb || '-'}</td>
+          <td>${r.sukan || '-'}</td>
+          <td>${r.guru || '-'}</td>
+          <td class="no-print">
+            <button class="btn btn-secondary btn-sm" onclick="editRecord('${encodeURIComponent(r.kelas)}','${encodeURIComponent(r.nama)}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteRecord('${encodeURIComponent(r.kelas)}','${encodeURIComponent(r.nama)}')">Padam</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAnalysis() {
+      const buildStat = (field, list) => {
+        const counts = {};
+        list.forEach(item => counts[item] = 0);
+        state.records.forEach(r => {
+          const val = r[field];
+          if (val && counts.hasOwnProperty(val)) counts[val]++;
+        });
+        return Object.entries(counts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;"><span>${k}</span><strong>${v}</strong></div>`)
+          .join("");
+      };
+      document.getElementById("statKelab").innerHTML = buildStat("kelab", KELAB_LIST);
+      document.getElementById("statUbb").innerHTML = buildStat("ubb", UBB_LIST);
+      document.getElementById("statSukan").innerHTML = buildStat("sukan", SUKAN_LIST);
+    }
+
+    function renderAll() { renderProgress(); renderSummary(); renderAnalysis(); }
+
+    async function syncFromCloud() {
+      if (!apiUrl) { updateSyncStatus("Mod Lokal (Belum sambung Sheet)"); return; }
+      try {
+        updateSyncStatus("Menyegerak...");
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        const data = await res.json();
+        if (data && data.ok) {
+          state.records = data.records || [];
+          if (data.customStudents) {
+            Object.entries(data.customStudents).forEach(([k, list]) => {
+              state.customStudents[k] = Array.from(new Set([...(state.customStudents[k] || []), ...list]));
+            });
+          }
+          saveState(); populateStudents(); renderAll();
+          updateSyncStatus("Online: Tersambung");
+        }
+      } catch (err) { updateSyncStatus("Ralat Sync (Guna Lokal)"); }
+    }
+
+    async function postToCloud(payload) {
+      if (!apiUrl) return;
+      try {
+        await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        updateSyncStatus("Online: Tersimpan");
+      } catch (e) { updateSyncStatus("Pending Sync (Lokal)"); }
+    }
+
+    window.editRecord = function(kelasEnc, namaEnc) {
+      const kelas = decodeURIComponent(kelasEnc);
+      const nama = decodeURIComponent(namaEnc);
+      const rec = state.records.find(r => r.kelas === kelas && r.nama === nama);
+      if (!rec) return;
+      document.querySelector('[data-tab="tab-reg"]').click();
+      document.getElementById("kelasSelect").value = rec.kelas;
+      populateStudents();
+      const muridSelect = document.getElementById("muridSelect");
+      const exists = Array.from(muridSelect.options).some(o => o.value === rec.nama);
+      if (exists) {
+        document.getElementById("toggleNewStudent").checked = false;
+        document.getElementById("newStudentBox").classList.add("hidden");
+        muridSelect.value = rec.nama;
+      } else {
+        document.getElementById("toggleNewStudent").checked = true;
+        document.getElementById("newStudentBox").classList.remove("hidden");
+        document.getElementById("muridManual").value = rec.nama;
+      }
+      document.getElementById("kelabSelect").value = rec.kelab || "";
+      document.getElementById("ubbSelect").value = rec.ubb || "";
+      document.getElementById("sukanSelect").value = rec.sukan || "";
+      document.getElementById("guruInput").value = rec.guru || "";
+      setMsg("warn", "Mod edit aktif untuk " + rec.nama + " (" + rec.kelas + ").");
+    };
+
+    window.deleteRecord = async function(kelasEnc, namaEnc) {
+      const kelas = decodeURIComponent(kelasEnc);
+      const nama = decodeURIComponent(namaEnc);
+      state.records = state.records.filter(r => !(r.kelas === kelas && r.nama === nama));
+      saveState(); renderAll();
+      await postToCloud({ action: "delete", kelas, nama });
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    document.getElementById("kelasSelect").addEventListener("change", populateStudents);
+    document.getElementById("toggleNewStudent").addEventListener("change", e => {
+      document.getElementById("newStudentBox").classList.toggle("hidden", !e.target.checked);
+    });
+
+    document.getElementById("regForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const kelas = document.getElementById("kelasSelect").value.trim();
+      const isNew = document.getElementById("toggleNewStudent").checked;
+      const saveToClassList = document.getElementById("saveToClassList").checked;
+      const nama = (isNew ? document.getElementById("muridManual").value : document.getElementById("muridSelect").value).trim().toUpperCase();
+      const kelab = document.getElementById("kelabSelect").value;
+      const ubb = document.getElementById("ubbSelect").value;
+      const sukan = document.getElementById("sukanSelect").value;
+      const guru = document.getElementById("guruInput").value.trim();
+
+      if (!kelas || !nama) { setMsg("err", "Sila pilih atau taip nama murid."); return; }
+      if (!kelab && !ubb && !sukan) { setMsg("err", "Sila pilih sekurang-kurangnya 1 unit (Kelab, UBB, atau Sukan)."); return; }
+
+      const record = { kelas, nama, kelab, ubb, sukan, isNew, guru };
+      const idx = state.records.findIndex(r => r.kelas === kelas && r.nama === nama);
+      if (idx >= 0) state.records[idx] = record;
+      else state.records.push(record);
+
+      if (isNew && saveToClassList) {
+        state.customStudents[kelas] = Array.from(new Set([...(state.customStudents[kelas] || []), nama]));
+        populateStudents();
+      }
+
+      saveState(); renderAll();
+      await postToCloud({ action: "upsert", record, saveToClassList });
+      setMsg("ok", "Berjaya disimpan: " + nama + " (" + kelas + ").");
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      document.getElementById("muridSelect").value = "";
+      document.getElementById("muridManual").value = "";
+      document.getElementById("kelabSelect").value = "";
+      document.getElementById("ubbSelect").value = "";
+      document.getElementById("sukanSelect").value = "";
+      document.getElementById("formMsg").className = "msg";
+    });
+
+    document.getElementById("filterKelas").addEventListener("change", renderSummary);
+    document.getElementById("searchInput").addEventListener("input", renderSummary);
+    document.getElementById("btnSync").addEventListener("click", syncFromCloud);
+
+    const setupModal = document.getElementById("setupModal");
+    document.getElementById("btnSetup").addEventListener("click", () => {
+      document.getElementById("apiInput").value = apiUrl;
+      setupModal.classList.add("open");
+    });
+    document.getElementById("closeApiBtn").addEventListener("click", () => setupModal.classList.remove("open"));
+    document.getElementById("saveApiBtn").addEventListener("click", () => {
+      apiUrl = document.getElementById("apiInput").value.trim();
+      localStorage.setItem(API_KEY, apiUrl);
+      setupModal.classList.remove("open");
+      syncFromCloud();
+    });
+
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      const headers = ["Kelas", "Nama Murid", "Kelab & Persatuan", "UBB", "Sukan & Permainan", "Guru"];
+      const rows = state.records.map(r => [r.kelas, r.nama, r.kelab, r.ubb, r.sukan, r.guru]);
+      const csv = [headers, ...rows].map(row => row.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pendaftaran_koko_t3_2027.csv";
+      a.click();
+    });
+
+    document.getElementById("btnClearAll").addEventListener("click", async () => {
+      if (!confirm("Padam semua rekod pendaftaran?")) return;
+      state.records = [];
+      saveState(); renderAll();
+      await postToCloud({ action: "clearAll" });
+    });
+
+    initSelects(); renderAll(); syncFromCloud();
+  </script>
+</body>
+</html>
